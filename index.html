@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스커트 해프닝</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#17152b,#30244a);color:#fff;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100vh}
+main{width:min(94vw,620px);text-align:center;padding:22px}
+h1{margin:0 0 6px;font-size:clamp(24px,5vw,34px)}p{color:#d7d0e8;margin:6px 0 16px}
+.hud{display:flex;justify-content:space-between;gap:10px;margin:12px 0}.pill{background:#ffffff18;border:1px solid #ffffff28;padding:9px 14px;border-radius:14px;flex:1}
+.scene{position:relative;height:440px;max-height:62vh;min-height:360px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#7664a3 0,#44345f 45%,#29213f 100%);border:1px solid #ffffff2b;box-shadow:0 18px 50px #0005;touch-action:manipulation}
+.floor{position:absolute;bottom:0;height:24%;width:100%;background:linear-gradient(#ffffff08,#100d1d55)}
+.character{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:190px;height:330px}
+.head{position:absolute;top:0;left:61px;width:68px;height:78px;border-radius:48% 48% 45% 45%;background:#f1c6a9;box-shadow:inset -7px -4px #dca98e}
+.hair{position:absolute;top:-8px;left:52px;width:88px;height:100px;border-radius:48% 48% 38% 38%;background:#49302d;z-index:2;clip-path:polygon(0 0,100% 0,100% 90%,82% 76%,72% 100%,58% 77%,40% 100%,23% 78%,0 95%)}
+.eye{position:absolute;top:36px;width:6px;height:7px;border-radius:50%;background:#3b2830;z-index:3}.e1{left:81px}.e2{left:107px}
+.body{position:absolute;top:75px;left:48px;width:94px;height:125px;border-radius:28px 28px 18px 18px;background:#f2a5b7}
+.neck{position:absolute;top:65px;left:85px;width:24px;height:25px;background:#edbda0}
+.arm{position:absolute;top:88px;width:25px;height:105px;border-radius:18px;background:#f1c6a9;transform-origin:top}.a1{left:31px;transform:rotate(13deg)}.a2{right:31px;transform:rotate(-13deg)}
+.skirt{position:absolute;top:178px;left:34px;width:122px;height:88px;background:#5d80d8;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%);border-radius:0 0 12px 12px;transform-origin:top center;transition:transform .18s}
+.waist{position:absolute;top:174px;left:42px;width:106px;height:12px;background:#f4c1a5;border-radius:8px;z-index:1}
+.leg{position:absolute;top:257px;width:32px;height:72px;background:#f1c6a9;border-radius:12px 12px 10px 10px}.l1{left:59px}.l2{right:59px}
+.shoe{position:absolute;top:316px;width:44px;height:16px;background:#282037;border-radius:14px}.s1{left:48px}.s2{right:48px}
+.hand{position:absolute;top:164px;right:12px;width:22px;height:28px;border-radius:12px;background:#f1c6a9;opacity:0;transition:.15s}
+.character.react .skirt{transform:rotate(-13deg) translateY(-3px)}.character.react .hand{opacity:1;transform:translate(-12px,-18px)}.character.react .head{filter:brightness(1.08)}
+.bubble{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#fff;color:#30213f;padding:10px 15px;border-radius:16px;font-weight:700;opacity:0;transition:.2s;white-space:nowrap}.bubble.show{opacity:1}
+.controls{display:flex;gap:10px;margin-top:14px}.btn{border:0;border-radius:14px;padding:13px 18px;font-weight:800;font-size:16px;cursor:pointer;background:#f4a6c0;color:#321d36;flex:1}.btn.secondary{background:#ffffff20;color:#fff;border:1px solid #ffffff35}
+.note{font-size:12px;color:#bdb3d0;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>스커트 해프닝</h1>
+<p>타이밍에 맞춰 장난을 시도하고, 캐릭터의 재치 있는 반응을 확인해 보세요.</p>
+<div class="hud"><div class="pill">점수 <b id="score">0</b></div><div class="pill">남은 시간 <b id="time">30</b>초</div><div class="pill">콤보 <b id="combo">0</b></div></div>
+<div class="scene" id="scene">
+<div class="bubble" id="bubble">앗, 깜짝이야!</div>
+<div class="character" id="character">
+<div class="hair"></div><div class="head"></div><div class="eye e1"></div><div class="eye e2"></div><div class="neck"></div><div class="body"></div>
+<div class="arm a1"></div><div class="arm a2"></div><div class="waist"></div><div class="skirt"></div><div class="hand"></div>
+<div class="leg l1"></div><div class="leg l2"></div><div class="shoe s1"></div><div class="shoe s2"></div>
+</div><div class="floor"></div>
+</div>
+<div class="controls"><button class="btn" id="play">시작하기</button><button class="btn secondary" id="action" disabled>장난 시도!</button></div>
+<div class="note">노출 없이 표정·동작 반응과 타이밍 점수를 즐기는 캐주얼 게임입니다.</div>
+</main>
+<script>
+let score=0,combo=0,left=30,timer=null,playing=false,busy=false;
+const $=id=>document.getElementById(id);
+function update(){ $('score').textContent=score;$('combo').textContent=combo;$('time').textContent=left; }
+function reset(){score=0;combo=0;left=30;update();$('bubble').classList.remove('show');$('character').classList.remove('react');}
+$('play').onclick=()=>{
+ clearInterval(timer);reset();playing=true;$('action').disabled=false;$('play').textContent='다시 시작';
+ timer=setInterval(()=>{left--;update();if(left<=0){clearInterval(timer);playing=false;$('action').disabled=true;$('bubble').textContent='종료! 최종 점수 '+score+'점';$('bubble').classList.add('show');}},1000);
+};
+$('action').onclick=()=>{
+ if(!playing||busy)return;busy=true;
+ const good=Math.random()>.28;
+ if(good){combo++;score+=100+Math.min(combo,5)*20;$('bubble').textContent=['앗, 깜짝이야!','타이밍 좋네!','이번엔 내가 이겼지?'][Math.floor(Math.random()*3)];}
+ else{combo=0;$('bubble').textContent='아쉽다! 다시 도전해 봐.';}
+ update();$('character').classList.add('react');$('bubble').classList.add('show');
+ setTimeout(()=>{$('character').classList.remove('react');$('bubble').classList.remove('show');busy=false;},650);
+};
+</script>
+</body></html>
